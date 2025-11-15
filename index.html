@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold In Green - Music Distribution Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        }
+
+        .topo-background {
+            position: fixed;
+            inset: 0;
+            opacity: 0.08;
+            pointer-events: none;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 35px, #8B4513 35px, #8B4513 36px),
+                repeating-linear-gradient(90deg, transparent, transparent 35px, #8B4513 35px, #8B4513 36px);
+        }
+
+        .app-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .pages-wrapper {
+            display: flex;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page {
+            min-width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .page::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .page::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+
+        .page::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 3px;
+        }
+
+        .nav-dots {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 16px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #d97706;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .dot:hover {
+            background: #92400e;
+        }
+
+        .dot.active {
+            width: 24px;
+            background: #78350f;
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(120, 53, 15, 0.8);
+            color: #fef3c7;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-arrow:hover {
+            background: rgba(120, 53, 15, 1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.left {
+            left: 20px;
+        }
+
+        .nav-arrow.right {
+            right: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 16px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        .mobile-menu {
+            display: none;
+        }
+        
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .hamburger span {
+            width: 24px;
+            height: 3px;
+            background: #78350f;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+        
+        .mobile-menu.active {
+            display: block;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            margin-top: 8px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .mobile-menu-item {
+            padding: 12px;
+            color: #78350f;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .mobile-menu-item:hover {
+            background: #fde68a;
+        }
+        
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+            
+            .header .icon:first-child {
+                display: none;
+            }
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #78350f;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            color: #78350f;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .icon:hover {
+            transform: scale(1.2);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+            color: #fef3c7;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 20px rgba(120, 53, 15, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #fde68a;
+            color: #78350f;
+        }
+
+        .btn-secondary:hover {
+            background: #fcd34d;
+            transform: translateY(-2px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #78350f;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .platform-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .platform-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+
+        .platform-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 36px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .splash-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            position: relative;
+        }
+
+        .tree-container {
+            position: relative;
+            margin-bottom: 80px;
+        }
+
+        .company-logo {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+            border-radius: 999px;
+            border: 6px solid #fde68a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+
+        .company-logo-icon {
+            font-size: 48px;
+            margin-bottom: 4px;
+        }
+
+        .company-logo-text {
+            font-size: 10px;
+            color: #fef3c7;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .company-name {
+            font-size: 42px;
+            font-weight: 700;
+            color: #78350f;
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tagline {
+            color: #92400e;
+            margin-top: 8px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateY(0); }
+            50% { opacity: 0.6; transform: translateY(-10px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        .musical-note {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .player-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 250px);
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, rgba(214, 211, 209, 0.9) 0%, rgba(253, 230, 138, 0.9) 100%);
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            max-width: 420px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+        }
+
+        .album-art {
+            width: 220px;
+            height: 220px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+            margin: 0 auto 32px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: #fef3c7;
+        }
+
+        .track-info {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .track-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #78350f;
+            margin-bottom: 6px;
+        }
+
+        .track-artist {
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(252, 211, 77, 0.5);
+            border-radius: 999px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 33%;
+            background: linear-gradient(90deg, #78350f 0%, #92400e 100%);
+            border-radius: 999px;
+            transition: width 0.3s;
+        }
+
+        .time-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #92400e;
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .control-btn {
+            background: rgba(253, 230, 138, 0.8);
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+            color: #78350f;
+        }
+
+        .control-btn:hover {
+            background: #fcd34d;
+            transform: scale(1.1);
+        }
+
+        .control-btn.play {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+            color: white;
+            font-size: 28px;
+        }
+
+        .control-btn.play:hover {
+            background: linear-gradient(135deg, #92400e 0%, #78350f 100%);
+            box-shadow: 0 8px 20px rgba(120, 53, 15, 0.4);
+        }
+
+        .input {
+            width: 100%;
+            padding: 16px 24px;
+            border-radius: 999px;
+            border: 2px solid #fde68a;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: #78350f;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input:focus {
+            border-color: #92400e;
+            box-shadow: 0 4px 12px rgba(146, 64, 14, 0.2);
+        }
+
+        .track-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .track-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .track-item:hover {
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            transform: translateX(4px);
+        }
+
+        .track-thumbnail {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .track-details {
+            flex: 1;
+        }
+
+        .track-name {
+            font-weight: 600;
+            color: #78350f;
+            margin-bottom: 4px;
+        }
+
+        .track-meta {
+            font-size: 13px;
+            color: #92400e;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .tab {
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+            color: #fef3c7;
+            box-shadow: 0 4px 12px rgba(120, 53, 15, 0.3);
+        }
+
+        .tab:not(.active) {
+            background: rgba(253, 230, 138, 0.7);
+            color: #78350f;
+        }
+
+        .tab:not(.active):hover {
+            background: #fcd34d;
+            transform: translateY(-2px);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fcd34d 0%, #d6d3d1 100%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 56px;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .page {
+                padding: 16px;
+            }
+            
+            .company-name {
+                font-size: 32px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            
+            .stat-card {
+                padding: 16px;
+            }
+            
+            .stat-value {
+                font-size: 20px;
+            }
+            
+            .stat-label {
+                font-size: 11px;
+            }
+            
+            .player-card {
+                padding: 24px;
+            }
+            
+            .album-art {
+                width: 160px;
+                height: 160px;
+                font-size: 64px;
+            }
+            
+            .track-title {
+                font-size: 18px;
+            }
+            
+            .control-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 18px;
+            }
+            
+            .control-btn.play {
+                width: 64px;
+                height: 64px;
+                font-size: 24px;
+            }
+            
+            .nav-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .nav-arrow.left {
+                left: 10px;
+            }
+            
+            .nav-arrow.right {
+                right: 10px;
+            }
+            
+            .header {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .logo {
+                font-size: 16px;
+            }
+            
+            .icon {
+                width: 20px;
+                height: 20px;
+            }
+            
+            .card {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .platform-card {
+                padding: 20px;
+            }
+            
+            .platform-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 28px;
+                margin-bottom: 12px;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .gallery-item {
+                font-size: 48px;
+            }
+            
+            .tabs {
+                gap: 8px;
+                margin-bottom: 16px;
+            }
+            
+            .tab {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+            
+            .track-item {
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .track-thumbnail {
+                width: 48px;
+                height: 48px;
+                font-size: 18px;
+            }
+            
+            .track-name {
+                font-size: 14px;
+            }
+            
+            .track-meta {
+                font-size: 12px;
+            }
+            
+            .swipe-indicator {
+                bottom: 120px;
+            }
+            
+            .company-logo {
+                width: 96px;
+                height: 96px;
+                bottom: -48px;
+            }
+            
+            .company-logo-icon {
+                font-size: 36px;
+            }
+            
+            .company-logo-text {
+                font-size: 9px;
+            }
+            
+            .tagline {
+                font-size: 14px;
+            }
+            
+            .nav-dots {
+                bottom: 15px;
+                padding: 8px 12px;
+            }
+            
+            .dot {
+                width: 6px;
+                height: 6px;
+            }
+            
+            .dot.active {
+                width: 20px;
+            }
+            
+            .input {
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .company-name {
+                font-size: 28px;
+            }
+            
+            .album-art {
+                width: 140px;
+                height: 140px;
+                font-size: 56px;
+            }
+            
+            .player-card {
+                padding: 20px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .platform-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+            
+            h3 {
+                font-size: 16px;
+            }
+        }
+        
+        /* Landscape orientation */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .page {
+                padding: 12px;
+            }
+            
+            .header {
+                padding: 8px;
+                margin-bottom: 12px;
+            }
+            
+            .splash-screen .tree-container {
+                margin-bottom: 40px;
+                transform: scale(0.7);
+            }
+            
+            .company-name {
+                font-size: 24px;
+            }
+            
+            .player-container {
+                min-height: auto;
+            }
+            
+            .player-card {
+                padding: 16px;
+            }
+            
+            .album-art {
+                width: 120px;
+                height: 120px;
+                font-size: 48px;
+                margin-bottom: 16px;
+            }
+            
+            .swipe-indicator {
+                bottom: 60px;
+            }
+        }
+        
+        /* Tablet landscape */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .grid-2 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* Large screens */
+        @media (min-width: 1440px) {
+            .page {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            
+            .grid-2 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="topo-background"></div>
+    
+    <div class="app-container">
+        <div class="pages-wrapper" id="pagesWrapper">
+            
+            <!-- PAGE 1: SPLASH SCREEN -->
+            <div class="page splash-screen">
+                <div class="tree-container">
+                    <svg width="320" height="420" viewBox="0 0 320 420">
+                        <path d="M160,380 Q165,260 170,210 L170,110" stroke="#8B4513" stroke-width="10" fill="none" stroke-linecap="round"/>
+                        
+                        <g class="musical-note" style="animation-delay: 0s">
+                            <path d="M170,110 Q170,120 170,130" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="165" y="135" font-size="36" fill="#8B4513">♪</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 0.3s">
+                            <path d="M170,140 Q135,150 100,160" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="95" y="165" font-size="36" fill="#8B4513">♫</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 0.6s">
+                            <path d="M170,130 Q205,140 240,150" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="235" y="155" font-size="36" fill="#8B4513">♪</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 0.9s">
+                            <path d="M170,170 Q125,180 80,190" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="75" y="195" font-size="36" fill="#8B4513">♬</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 1.2s">
+                            <path d="M170,160 Q215,170 260,180" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="255" y="185" font-size="36" fill="#8B4513">♪</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 1.5s">
+                            <path d="M170,200 Q140,210 110,220" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="105" y="225" font-size="36" fill="#8B4513">♫</text>
+                        </g>
+                        <g class="musical-note" style="animation-delay: 1.8s">
+                            <path d="M170,190 Q200,200 230,210" stroke="#A0522D" stroke-width="4" fill="none"/>
+                            <text x="225" y="215" font-size="36" fill="#8B4513">♪</text>
+                        </g>
+                    </svg>
+                    
+                    <div class="company-logo">
+                        <div class="company-logo-icon">♪</div>
+                        <div class="company-logo-text">GOLD IN<br/>GREEN</div>
+                    </div>
+                </div>
+                
+                <div class="company-name">Gold In Green</div>
+                <div class="tagline">Global Music Distribution</div>
+                
+                <div class="swipe-indicator">
+                    <p style="color: #78350f; margin-bottom: 12px; font-weight: 600; font-size: 16px;">Swipe to Enter</p>
+                    <span style="font-size: 40px; color: #78350f;">→</span>
+                </div>
+            </div>
+
+            <!-- PAGE 2: MUSIC PLAYER -->
+            <div class="page">
+                <div class="header">
+                    <div class="hamburger" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="icon" style="display: none;">☰</div>
+                    <div class="logo">Play Music</div>
+                    <div class="icon">♪</div>
+                    <div class="mobile-menu" id="mobileMenu">
+                        <div class="mobile-menu-item" onclick="goToPage(0)">🏠 Home</div>
+                        <div class="mobile-menu-item" onclick="goToPage(2)">📊 Dashboard</div>
+                        <div class="mobile-menu-item" onclick="goToPage(3)">🖼 Gallery</div>
+                        <div class="mobile-menu-item" onclick="goToPage(4)">📈 Analytics</div>
+                        <div class="mobile-menu-item" onclick="goToPage(5)">🌐 Platforms</div>
+                        <div class="mobile-menu-item" onclick="goToPage(6)">🎵 Library</div>
+                        <div class="mobile-menu-item" onclick="goToPage(7)">👤 Profile</div>
+                        <div class="mobile-menu-item" onclick="goToPage(8)">📰 News</div>
+                        <div class="mobile-menu-item" onclick="goToPage(9)">🛠 Services</div>
+                        <div class="mobile-menu-item" onclick="goToPage(10)">📱 Sign Up</div>
+                    </div>
+                </div>
+                
+                <div class="player-container">
+                    <div class="player-card">
+                        <div class="album-art">♪</div>
+                        
+                        <div class="track-info">
+                            <div class="track-title">Your Song Title</div>
+                            <div class="track-artist">Gold In Green</div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 28px;">
+                            <button class="control-btn" style="width: 48px; height: 48px; font-size: 24px;">♥</button>
+                            <button class="control-btn" style="width: 48px; height: 48px; font-size: 24px;">+</button>
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressBar"></div>
+                        </div>
+                        <div class="time-labels">
+                            <span>0:20</span>
+                            <span>05:58</span>
+                        </div>
+                        
+                        <div class="controls">
+                            <button class="control-btn">⏮</button>
+                            <button class="control-btn play" id="playBtn">▶</button>
+                            <button class="control-btn">⏭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: HOME DASHBOARD -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Gold In Green</div>
+                    <div class="icon">👤</div>
+                </div>
+                
+                <div class="card" style="background: linear-gradient(135deg, rgba(253, 230, 138, 0.9) 0%, rgba(214, 211, 209, 0.9) 100%);">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div style="width: 90px; height: 90px; background: linear-gradient(135deg, #78350f 0%, #92400e 100%); border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fef3c7; flex-shrink: 0; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">♪</div>
+                        <div style="flex: 1;">
+                            <h3 style="font-weight: 700; color: #78350f; font-size: 20px; margin-bottom: 6px;">Latest Release</h3>
+                            <p style="color: #92400e; margin-bottom: 12px; font-weight: 500;">New single out now on all platforms!</p>
+                            <button class="btn btn-primary">Listen Now</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">127K</div>
+                        <div class="stat-label">Total Streams</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Platforms</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">45</div>
+                        <div class="stat-label">Tracks</div>
+                    </div>
+                </div>
+                
+                <h3 style="font-weight: 700; color: #78350f; margin-bottom: 16px; font-size: 20px;">Recent Activity</h3>
+                <div class="track-list">
+                    <div class="track-item">
+                        <div class="track-thumbnail">♪</div>
+                        <div class="track-details">
+                            <div class="track-name">Track Title 1</div>
+                            <div class="track-meta">2.5K streams today • 3:45</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">♫</div>
+                        <div class="track-details">
+                            <div class="track-name">Track Title 2</div>
+                            <div class="track-meta">1.8K streams today • 4:12</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">♬</div>
+                        <div class="track-details">
+                            <div class="track-name">Track Title 3</div>
+                            <div class="track-meta">3.2K streams today • 3:28</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: GALLERY -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Media Gallery</div>
+                    <div class="icon">🖼</div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active">Photos</button>
+                    <button class="tab">Videos</button>
+                    <button class="tab">Press Kit</button>
+                </div>
+                
+                <div class="gallery-grid">
+                    <div class="gallery-item">📸</div>
+                    <div class="gallery-item">🎬</div>
+                    <div class="gallery-item">🎵</div>
+                    <div class="gallery-item">🎤</div>
+                    <div class="gallery-item">🎸</div>
+                    <div class="gallery-item">🎹</div>
+                </div>
+            </div>
+
+            <!-- PAGE 5: ANALYTICS -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Analytics</div>
+                    <div class="icon">📊</div>
+                </div>
+                
+                <div class="card">
+                    <h3 style="font-weight: 700; color: #78350f; margin-bottom: 20px; font-size: 20px;">Platform Distribution</h3>
+                    <div style="position: relative; width: 220px; height: 220px; margin: 0 auto 24px;">
+                        <svg viewBox="0 0 100 100" style="transform: rotate(-90deg);">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#D4A574" stroke-width="20" stroke-dasharray="45 255"/>
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#8B4513" stroke-width="20" stroke-dasharray="35 265" stroke-dashoffset="-45"/>
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="#CD853F" stroke-width="20" stroke-dasharray="25 275" stroke-dashoffset="-80"/>
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div style="font-size: 32px; font-weight: 700; color: #78350f;">127K</div>
+                            <div style="font-size: 13px; color: #92400e; font-weight: 500;">Total Streams</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; font-size: 13px;">
+                        <div>
+                            <div style="width: 16px; height: 16px; background: #D4A574; border-radius: 999px; margin: 0 auto 6px;"></div>
+                            <div style="color: #78350f; font-weight: 600;">Spotify</div>
+                            <div style="color: #92400e;">45%</div>
+                        </div>
+                        <div>
+                            <div style="width: 16px; height: 16px; background: #8B4513; border-radius: 999px; margin: 0 auto 6px;"></div>
+                            <div style="color: #78350f; font-weight: 600;">Apple</div>
+                            <div style="color: #92400e;">35%</div>
+                        </div>
+                        <div>
+                            <div style="width: 16px; height: 16px; background: #CD853F; border-radius: 999px; margin: 0 auto 6px;"></div>
+                            <div style="color: #78350f; font-weight: 600;">Others</div>
+                            <div style="color: #92400e;">20%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 24px;">💵</span>
+                            <span style="color: #78350f; font-weight: 600;">Monthly Revenue</span>
+                        </div>
+                        <span style="font-weight: 700; color: #78350f; font-size: 18px;">$2,450</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 24px;">📈</span>
+                            <span style="color: #78350f; font-weight: 600;">New Followers</span>
+                        </div>
+                        <span style="font-weight: 700; color: #16a34a; font-size: 18px;">+1,234</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 24px;">🌍</span>
+                            <span style="color: #78350f; font-weight: 600;">Top Regions</span>
+                        </div>
+                        <span style="font-weight: 600; color: #78350f; font-size: 15px;">USA, UK, SA</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 6: PLATFORMS -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Distribution</div>
+                    <div class="icon">🌐</div>
+                </div>
+                
+                <div style="width: 140px; height: 140px; background: linear-gradient(135deg, #78350f 0%, #92400e 100%); border-radius: 999px; margin: 0 auto 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 60px; color: #fef3c7;">♪</div>
+                
+                <p style="text-align: center; color: #92400e; margin-bottom: 24px; font-weight: 500; font-size: 16px;">Distribute to 150+ Digital Service Providers worldwide</p>
+                
+                <div style="background: rgba(255, 255, 255, 0.9); border-radius: 16px; padding: 16px; margin-bottom: 24px; text-align: center;">
+                    <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #78350f;">150+</div>
+                            <div style="font-size: 12px; color: #92400e; font-weight: 600;">Platforms</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #16a34a;">195</div>
+                            <div style="font-size: 12px; color: #92400e; font-weight: 600;">Countries</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 28px; font-weight: 700; color: #7c3aed;">24/7</div>
+                            <div style="font-size: 12px; color: #92400e; font-weight: 600;">Support</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tabs" style="margin-bottom: 20px;">
+                    <button class="tab active" data-category="all">All DSPs</button>
+                    <button class="tab" data-category="major">Major Platforms</button>
+                    <button class="tab" data-category="social">Social Media</button>
+                    <button class="tab" data-category="regional">Regional</button>
+                    <button class="tab" data-category="emerging">Emerging</button>
+                    <button class="tab" data-category="video">Video</button>
+                </div>
+                
+                <div class="grid-2" id="platformGrid">
+                    <!-- Major Platforms -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🎵</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Spotify</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🍎</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Apple Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">▶️</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">YouTube Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">📦</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Amazon Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎧</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Deezer</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🌊</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Tidal</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- Popular Platforms -->
+                    <div class="platform-card">
+                        <div class="platform-icon">☁️</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">SoundCloud</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🔊</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Audiomack</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">📻</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Pandora</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">💚</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">iHeartRadio</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- Social & Video Platforms -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🎬</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">TikTok Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">📘</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Meta (FB/IG)</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">📱</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Snapchat</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎵</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Triller</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- Regional & International -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🇨🇳</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">NetEase Cloud</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎶</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">QQ Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🇯🇵</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Line Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎤</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Anghami</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🇮🇳</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">JioSaavn</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎵</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Gaana</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🇷🇺</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Yandex Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🇰🇷</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Melon</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- Emerging & Niche Platforms -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🎸</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Bandcamp</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎹</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Beatport</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎼</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Boomplay</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎺</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Napster</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎻</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">7digital</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🥁</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Qobuz</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- African & Emerging Markets -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🇿🇦</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Apple Music SA</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🌍</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Mdundo</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎶</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Awa</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎧</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Shazam</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    
+                    <!-- Gaming & New Platforms -->
+                    <div class="platform-card">
+                        <div class="platform-icon">🎮</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Twitch Music</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">💬</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Discord</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🌐</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Web3 Music</div>
+                        <div style="font-size: 13px; color: #f59e0b; font-weight: 600;">⭐ New</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">💎</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Sound.xyz</div>
+                        <div style="font-size: 13px; color: #f59e0b; font-weight: 600;">⭐ New</div>
+                    </div>
+                    
+                    <!-- Video Streaming -->
+                    <div class="platform-card">
+                        <div class="platform-icon">📺</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Amazon Prime</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon">🎬</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Vimeo</div>
+                        <div style="font-size: 13px; color: #16a34a; font-weight: 600;">✓ Connected</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px;">
+                    <span style="font-size: 20px;">📤</span>
+                    Upload New Release
+                </button>
+            </div>
+
+            <!-- PAGE 7: LIBRARY -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Music Library</div>
+                    <div class="icon">🎵</div>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active">All Tracks</button>
+                    <button class="tab">Albums</button>
+                    <button class="tab">Singles</button>
+                    <button class="tab">EPs</button>
+                </div>
+                
+                <div class="track-list">
+                    <div class="track-item">
+                        <div class="track-thumbnail">1</div>
+                        <div class="track-details">
+                            <div class="track-name">Song Title 1</div>
+                            <div class="track-meta">Album Name • 2024 • 25K plays</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">2</div>
+                        <div class="track-details">
+                            <div class="track-name">Song Title 2</div>
+                            <div class="track-meta">EP Name • 2024 • 18K plays</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">3</div>
+                        <div class="track-details">
+                            <div class="track-name">Song Title 3</div>
+                            <div class="track-meta">Single • 2023 • 42K plays</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">4</div>
+                        <div class="track-details">
+                            <div class="track-name">Song Title 4</div>
+                            <div class="track-meta">Album Name • 2023 • 32K plays</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                    <div class="track-item">
+                        <div class="track-thumbnail">5</div>
+                        <div class="track-details">
+                            <div class="track-name">Song Title 5</div>
+                            <div class="track-meta">Mixtape • 2023 • 15K plays</div>
+                        </div>
+                        <button style="border: none; background: none; color: #78350f; cursor: pointer; font-size: 24px;">▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 8: PROFILE -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Artist Profile</div>
+                    <div class="icon">⚙️</div>
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="width: 140px; height: 140px; background: linear-gradient(135deg, #78350f 0%, #92400e 100%); border-radius: 999px; margin: 0 auto 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fef3c7; font-weight: 700;">G</div>
+                    <div style="font-size: 26px; font-weight: 700; color: #78350f; margin-bottom: 6px;">Gold In Green</div>
+                    <div style="color: #92400e; font-weight: 500;">Artist • Producer • Songwriter</div>
+                    <button class="btn btn-primary" style="margin-top: 16px;">Edit Profile</button>
+                </div>
+                
+                <div class="card">
+                    <h4 style="font-weight: 700; color: #78350f; margin-bottom: 12px; font-size: 18px;">Bio</h4>
+                    <p style="color: #92400e; line-height: 1.7; font-weight: 400;">
+                        Multi-talented artist creating meaningful music that resonates globally. 
+                        Specializing in diverse genres and cultural fusion. Distributing music worldwide through Gold In Green platform.
+                    </p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">45</div>
+                        <div class="stat-label">Tracks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12K</div>
+                        <div class="stat-label">Followers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Awards</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h4 style="font-weight: 700; color: #78350f; margin-bottom: 16px; font-size: 18px;">Achievements</h4>
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%); border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #78350f; font-weight: 700; font-size: 18px;">✓</div>
+                            <span style="color: #92400e; font-weight: 500;">Top 10 on Spotify Global Charts</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%); border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #78350f; font-weight: 700; font-size: 18px;">✓</div>
+                            <span style="color: #92400e; font-weight: 500;">Featured on Apple Music New Artists</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%); border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #78350f; font-weight: 700; font-size: 18px;">✓</div>
+                            <span style="color: #92400e; font-weight: 500;">1M+ Total Streams Worldwide</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 9: NEWS -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">News & Updates</div>
+                    <div class="icon">📰</div>
+                </div>
+                
+                <div class="card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); display: flex; align-items: center; justify-content: center; font-size: 72px;">⭐</div>
+                    <div style="padding: 24px;">
+                        <div style="font-size: 12px; color: #16a34a; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">NEW RELEASE • 2 DAYS AGO</div>
+                        <div style="font-weight: 700; color: #78350f; margin-bottom: 10px; font-size: 20px;">Latest Single Drops Today!</div>
+                        <div style="font-size: 15px; color: #92400e; margin-bottom: 16px; line-height: 1.6;">Experience our newest track now available on all streaming platforms worldwide.</div>
+                        <button class="btn btn-secondary">Listen Now</button>
+                    </div>
+                </div>
+                
+                <div class="card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); display: flex; align-items: center; justify-content: center; font-size: 72px;">🎤</div>
+                    <div style="padding: 24px;">
+                        <div style="font-size: 12px; color: #7c3aed; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">TOUR • 1 WEEK AGO</div>
+                        <div style="font-weight: 700; color: #78350f; margin-bottom: 10px; font-size: 20px;">Tour Dates Announced</div>
+                        <div style="font-size: 15px; color: #92400e; margin-bottom: 16px; line-height: 1.6;">Catch us live in major cities worldwide. Tickets on sale now!</div>
+                        <button class="btn btn-secondary">View Dates</button>
+                    </div>
+                </div>
+                
+                <div class="card" style="overflow: hidden; padding: 0;">
+                    <div style="height: 180px; background: linear-gradient(135deg, #d97706 0%, #b45309 100%); display: flex; align-items: center; justify-content: center; font-size: 72px;">📰</div>
+                    <div style="padding: 24px;">
+                        <div style="font-size: 12px; color: #dc2626; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">PRESS • 2 WEEKS AGO</div>
+                        <div style="font-weight: 700; color: #78350f; margin-bottom: 10px; font-size: 20px;">Featured Interview</div>
+                        <div style="font-size: 15px; color: #92400e; margin-bottom: 16px; line-height: 1.6;">Read our exclusive interview about the creative process and future plans.</div>
+                        <button class="btn btn-secondary">Read More</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 10: SERVICES -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Services</div>
+                    <div class="icon">🛠</div>
+                </div>
+                
+                <p style="text-align: center; color: #92400e; margin-bottom: 32px; font-weight: 500; font-size: 16px;">Comprehensive tools for your music career</p>
+                
+                <div class="grid-2">
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">📤</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Distribution</div>
+                        <div style="font-size: 13px; color: #92400e;">Upload to all platforms</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">📊</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Analytics</div>
+                        <div style="font-size: 13px; color: #92400e;">Track performance</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">💵</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Payments</div>
+                        <div style="font-size: 13px; color: #92400e;">Global royalties</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">🎤</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Booking</div>
+                        <div style="font-size: 13px; color: #92400e;">Manage inquiries</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">👕</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Merchandise</div>
+                        <div style="font-size: 13px; color: #92400e;">Sell products</div>
+                    </div>
+                    <div class="platform-card">
+                        <div class="platform-icon" style="background: linear-gradient(135deg, #78350f 0%, #92400e 100%); color: #fef3c7;">🌍</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">Marketing</div>
+                        <div style="font-size: 13px; color: #92400e;">Promote globally</div>
+                    </div>
+                </div>
+                
+                <div class="card" style="background: linear-gradient(135deg, rgba(253, 230, 138, 0.9) 0%, rgba(214, 211, 209, 0.9) 100%); margin-top: 24px;">
+                    <h3 style="font-weight: 700; color: #78350f; margin-bottom: 10px; font-size: 20px;">Need Help?</h3>
+                    <p style="font-size: 15px; color: #92400e; margin-bottom: 16px; line-height: 1.6;">Our support team is here 24/7 to assist you with any questions.</p>
+                    <button class="btn btn-primary">Contact Support</button>
+                </div>
+            </div>
+
+            <!-- PAGE 11: SIGN UP -->
+            <div class="page">
+                <div class="header">
+                    <div class="icon">☰</div>
+                    <div class="logo">Join Gold In Green</div>
+                    <div></div>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 300px);">
+                    <div style="width: 200px; height: 200px; background: linear-gradient(135deg, #fde68a 0%, #d6d3d1 100%); border-radius: 32px; margin: 0 auto 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 80px; color: #78350f;">♪</div>
+                    
+                    <p style="text-align: center; color: #92400e; margin-bottom: 32px; font-weight: 500; font-size: 17px;">Start distributing your music globally today</p>
+                    
+                    <div style="max-width: 500px; margin: 0 auto; width: 100%;">
+                        <input type="email" class="input" placeholder="Email Address">
+                        <input type="password" class="input" placeholder="Password">
+                        <input type="text" class="input" placeholder="Artist/Band Name">
+                        
+                        <button class="btn btn-primary" style="width: 100%; font-size: 18px;">Create Account</button>
+                        
+                        <div style="text-align: center; margin-top: 24px;">
+                            <p style="color: #92400e; margin-bottom: 16px; font-size: 14px; font-weight: 500;">Or sign up with</p>
+                            <div style="display: flex; justify-content: center; gap: 16px;">
+                                <button style="width: 56px; height: 56px; border-radius: 999px; background: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; font-weight: 700; font-size: 24px; color: #78350f;">G</button>
+                                <button style="width: 56px; height: 56px; border-radius: 999px; background: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; font-size: 28px;">🍎</button>
+                                <button style="width: 56px; height: 56px; border-radius: 999px; background: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; color: #16a34a; font-size: 24px; font-weight: 700;">♪</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 40px; text-align: center;">
+                    <p style="color: #78350f; font-weight: 700; margin-bottom: 20px; font-size: 17px;">Download the Mobile App</p>
+                    <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                        <div style="background: black; color: white; padding: 12px 24px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                            <span style="font-size: 28px;">📱</span>
+                            <div style="text-align: left;">
+                                <div style="font-size: 10px; opacity: 0.8;">Download on the</div>
+                                <div style="font-weight: 700; font-size: 16px;">App Store</div>
+                            </div>
+                        </div>
+                        <div style="background: black; color: white; padding: 12px 24px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                            <span style="font-size: 28px;">▶️</span>
+                            <div style="text-align: left;">
+                                <div style="font-size: 10px; opacity: 0.8;">GET IT ON</div>
+                                <div style="font-weight: 700; font-size: 16px;">Google Play</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 28px; margin-top: 32px; font-size: 13px; color: #92400e; font-weight: 500;">
+                    <a href="#" style="color: #92400e; text-decoration: none;">Terms</a>
+                    <a href="#" style="color: #92400e; text-decoration: none;">Privacy</a>
+                    <a href="#" style="color: #92400e; text-decoration: none;">Support</a>
+                    <a href="#" style="color: #92400e; text-decoration: none;">Contact</a>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px; font-size: 13px; color: #b45309; font-weight: 500;">© 2024 Gold In Green. All rights reserved.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="nav-dots" id="navDots"></div>
+
+    <!-- Navigation Arrows -->
+    <button class="nav-arrow left" id="prevBtn" style="display: none;">‹</button>
+    <button class="nav-arrow right" id="nextBtn">›</button>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 11;
+        const pagesWrapper = document.getElementById('pagesWrapper');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const navDots = document.getElementById('navDots');
+        const playBtn = document.getElementById('playBtn');
+        const progressBar = document.getElementById('progressBar');
+        let isPlaying = false;
+        let progressInterval;
+
+        // Create navigation dots
+        for (let i = 0; i < totalPages; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            if (i === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToPage(i));
+            navDots.appendChild(dot);
+        }
+
+        function updateNavigation() {
+            pagesWrapper.style.transform = `translateX(-${currentPage * 100}vw)`;
+            
+            const dots = navDots.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                if (index === currentPage) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+            
+            prevBtn.style.display = currentPage === 0 ? 'none' : 'flex';
+            nextBtn.style.display = currentPage === totalPages - 1 ? 'none' : 'flex';
+        }
+
+        function goToPage(pageIndex) {
+            if (pageIndex >= 0 && pageIndex < totalPages) {
+                currentPage = pageIndex;
+                updateNavigation();
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updateNavigation();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                updateNavigation();
+            }
+        }
+
+        nextBtn.addEventListener('click', nextPage);
+        prevBtn.addEventListener('click', prevPage);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevPage();
+            } else if (e.key === 'ArrowRight') {
+                nextPage();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 75;
+            if (touchStartX - touchEndX > swipeThreshold) {
+                nextPage();
+            }
+            if (touchStartX - touchEndX < -swipeThreshold) {
+                prevPage();
+            }
+        }
+
+        // Music player functionality
+        if (playBtn) {
+            playBtn.addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                playBtn.textContent = isPlaying ? '⏸' : '▶';
+                
+                if (isPlaying) {
+                    startProgress();
+                } else {
+                    stopProgress();
+                }
+            });
+        }
+
+        function startProgress() {
+            let currentWidth = parseFloat(progressBar.style.width) || 33;
+            progressInterval = setInterval(() => {
+                if (currentWidth < 100) {
+                    currentWidth += 0.2;
+                    progressBar.style.width = currentWidth + '%';
+                } else {
+                    currentWidth = 0;
+                    isPlaying = false;
+                    playBtn.textContent = '▶';
+                    stopProgress();
+                }
+            }, 100);
+        }
+
+        function stopProgress() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+        }
+        
+        // Mobile menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        if (hamburger) {
+            hamburger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hamburger.classList.toggle('active');
+                mobileMenu.classList.toggle('active');
+            });
+        }
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (mobileMenu && hamburger) {
+                if (!mobileMenu.contains(e.target) && !hamburger.contains(e.target)) {
+                    hamburger.classList.remove('active');
+                    mobileMenu.classList.remove('active');
+                }
+            }
+        });
+        
+        // Close mobile menu on page change
+        function closeMobileMenu() {
+            if (hamburger && mobileMenu) {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        }
+
+        // Tab switching
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const parent = tab.parentElement;
+                parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Platform cards
+        document.querySelectorAll('.platform-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const platformName = card.querySelector('div:nth-child(2)').textContent;
+                console.log('Platform clicked:', platformName);
+            });
+        });
+
+        // Track play buttons
+        document.querySelectorAll('.track-item button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const trackName = btn.closest('.track-item').querySelector('.track-name').textContent;
+                console.log('Playing:', trackName);
+            });
+        });
+
+        // Gallery items
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('click', () => {
+                console.log('Gallery item clicked');
+            });
+        });
+
+        // Form validation
+        const inputs = document.querySelectorAll('.input');
+        inputs.forEach(input => {
+            input.addEventListener('blur', () => {
+                if (input.value.trim() === '') {
+                    input.style.borderColor = '#ef4444';
+                } else {
+                    input.style.borderColor = '#fde68a';
+                }
+            });
+            
+            input.addEventListener('focus', () => {
+                input.style.borderColor = '#92400e';
+            });
+        });
+
+        // Social login buttons
+        document.querySelectorAll('[style*="width: 56px"]').forEach(btn => {
+            btn.addEventListener('mouseover', function() {
+                this.style.transform = 'scale(1.1)';
+                this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.2)';
+            });
+            btn.addEventListener('mouseout', function() {
+                this.style.transform = 'scale(1)';
+                this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+            });
+        });
+
+        // Initialize
+        updateNavigation();
+        
+        // Initialize platforms
+        initializePlatforms();
+
+        // Welcome message
+        console.log('%c🎵 Gold In Green Platform', 'color: #78350f; font-size: 24px; font-weight: bold;');
+        console.log('%cMusic Distribution Platform - Ready to use!', 'color: #92400e; font-size: 14px;');
+        
+        // Platform data - 150+ DSPs
+        function initializePlatforms() {
+            const platforms = [
+                // MAJOR STREAMING PLATFORMS
+                { name: 'Spotify', icon: '🎵', status: 'connected', category: 'major' },
+                { name: 'Apple Music', icon: '🍎', status: 'connected', category: 'major' },
+                { name: 'YouTube Music', icon: '▶️', status: 'connected', category: 'major' },
+                { name: 'Amazon Music', icon: '📦', status: 'connected', category: 'major' },
+                { name: 'Deezer', icon: '🎧', status: 'connected', category: 'major' },
+                { name: 'Tidal', icon: '🌊', status: 'connected', category: 'major' },
+                { name: 'Pandora', icon: '📻', status: 'connected', category: 'major' },
+                { name: 'iHeartRadio', icon: '💚', status: 'connected', category: 'major' },
+                
+                // SOCIAL MEDIA PLATFORMS
+                { name: 'TikTok', icon: '🎬', status: 'connected', category: 'social' },
+                { name: 'Instagram Music', icon: '📷', status: 'connected', category: 'social' },
+                { name: 'Facebook Music', icon: '📘', status: 'connected', category: 'social' },
+                { name: 'Snapchat Sounds', icon: '👻', status: 'connected', category: 'social' },
+                { name: 'YouTube Shorts', icon: '🎞️', status: 'connected', category: 'social' },
+                { name: 'Reels (Meta)', icon: '🎥', status: 'connected', category: 'social' },
+                { name: 'Triller', icon: '🎵', status: 'connected', category: 'social' },
+                { name: 'Likee', icon: '💃', status: 'connected', category: 'social' },
+                { name: 'Dubsmash', icon: '🎤', status: 'connected', category: 'social' },
+                { name: 'Byte', icon: '🎬', status: 'connected', category: 'social' },
+                { name: 'Clash', icon: '⚡', status: 'connected', category: 'social' },
+                
+                // ASIAN PLATFORMS
+                { name: 'NetEase Cloud', icon: '🇨🇳', status: 'connected', category: 'regional' },
+                { name: 'QQ Music', icon: '🎶', status: 'connected', category: 'regional' },
+                { name: 'KuGou Music', icon: '🎵', status: 'connected', category: 'regional' },
+                { name: 'Kuwo Music', icon: '🎧', status: 'connected', category: 'regional' },
+                { name: 'Tencent Music', icon: '🎼', status: 'connected', category: 'regional' },
+                { name: 'Line Music', icon: '🇯🇵', status: 'connected', category: 'regional' },
+                { name: 'Melon', icon: '🇰🇷', status: 'connected', category: 'regional' },
+                { name: 'Genie Music', icon: '🧞', status: 'connected', category: 'regional' },
+                { name: 'Bugs!', icon: '🐛', status: 'connected', category: 'regional' },
+                { name: 'Joox', icon: '🎵', status: 'connected', category: 'regional' },
+                { name: 'KKBOX', icon: '📦', status: 'connected', category: 'regional' },
+                { name: 'Wynk Music', icon: '🇮🇳', status: 'connected', category: 'regional' },
+                { name: 'JioSaavn', icon: '🎧', status: 'connected', category: 'regional' },
+                { name: 'Gaana', icon: '🎵', status: 'connected', category: 'regional' },
+                { name: 'Hungama', icon: '🎼', status: 'connected', category: 'regional' },
+                { name: 'Resso', icon: '🎶', status: 'connected', category: 'regional' },
+                { name: 'Anghami', icon: '🇸🇦', status: 'connected', category: 'regional' },
+                { name: 'Yandex Music', icon: '🇷🇺', status: 'connected', category: 'regional' },
+                { name: 'VK Music', icon: '🎵', status: 'connected', category: 'regional' },
+                
+                // AFRICAN PLATFORMS
+                { name: 'Boomplay', icon: '🌍', status: 'connected', category: 'regional' },
+                { name: 'Mdundo', icon: '🇰🇪', status: 'connected', category: 'regional' },
+                { name: 'Aftown', icon: '🎵', status: 'connected', category: 'regional' },
+                { name: 'Spinlet', icon: '🇳🇬', status: 'connected', category: 'regional' },
+                { name: 'Mino Music', icon: '🎧', status: 'connected', category: 'regional' },
+                
+                // LATIN AMERICA
+                { name: 'Claro Música', icon: '🇲🇽', status: 'connected', category: 'regional' },
+                { name: 'Deezer Latino', icon: '🎶', status: 'connected', category: 'regional' },
+                
+                // INDEPENDENT & NICHE
+                { name: 'SoundCloud', icon: '☁️', status: 'connected', category: 'major' },
+                { name: 'Audiomack', icon: '🔊', status: 'connected', category: 'major' },
+                { name: 'Bandcamp', icon: '🎸', status: 'connected', category: 'emerging' },
+                { name: 'Beatport', icon: '🎹', status: 'connected', category: 'emerging' },
+                { name: 'Traxsource', icon: '🎛️', status: 'connected', category: 'emerging' },
+                { name: 'Juno Download', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Napster', icon: '🎺', status: 'connected', category: 'emerging' },
+                { name: '7digital', icon: '🎻', status: 'connected', category: 'emerging' },
+                { name: 'Qobuz', icon: '🥁', status: 'connected', category: 'emerging' },
+                { name: 'HDtracks', icon: '💿', status: 'connected', category: 'emerging' },
+                { name: 'Tencent', icon: '🎼', status: 'connected', category: 'regional' },
+                
+                // GAMING & TECH PLATFORMS
+                { name: 'Twitch Music', icon: '🎮', status: 'connected', category: 'emerging' },
+                { name: 'Discord', icon: '💬', status: 'connected', category: 'emerging' },
+                { name: 'Roblox Music', icon: '🎮', status: 'connected', category: 'emerging' },
+                { name: 'Meta Quest', icon: '🥽', status: 'new', category: 'emerging' },
+                
+                // WEB3 & BLOCKCHAIN
+                { name: 'Sound.xyz', icon: '💎', status: 'new', category: 'emerging' },
+                { name: 'Royal', icon: '👑', status: 'new', category: 'emerging' },
+                { name: 'Audius', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Opus', icon: '⛓️', status: 'new', category: 'emerging' },
+                { name: 'Catalog', icon: '📀', status: 'new', category: 'emerging' },
+                
+                // VIDEO PLATFORMS
+                { name: 'YouTube', icon: '▶️', status: 'connected', category: 'video' },
+                { name: 'Vimeo', icon: '🎬', status: 'connected', category: 'video' },
+                { name: 'Amazon Prime Video', icon: '📺', status: 'connected', category: 'video' },
+                { name: 'Apple TV+', icon: '📺', status: 'connected', category: 'video' },
+                { name: 'Dailymotion', icon: '🎥', status: 'connected', category: 'video' },
+                { name: 'Vevo', icon: '🎵', status: 'connected', category: 'video' },
+                
+                // FITNESS & LIFESTYLE
+                { name: 'Peloton', icon: '🚴', status: 'connected', category: 'emerging' },
+                { name: 'Fitbit', icon: '⌚', status: 'connected', category: 'emerging' },
+                { name: 'Strava', icon: '🏃', status: 'connected', category: 'emerging' },
+                
+                // RADIO & BROADCAST
+                { name: 'SiriusXM', icon: '📻', status: 'connected', category: 'major' },
+                { name: 'TuneIn', icon: '📻', status: 'connected', category: 'major' },
+                { name: 'Dash Radio', icon: '🎙️', status: 'connected', category: 'emerging' },
+                { name: 'Radio.com', icon: '📻', status: 'connected', category: 'emerging' },
+                
+                // TELECOM PLATFORMS
+                { name: 'Verizon', icon: '📱', status: 'connected', category: 'emerging' },
+                { name: 'AT&T', icon: '📱', status: 'connected', category: 'emerging' },
+                { name: 'T-Mobile', icon: '📱', status: 'connected', category: 'emerging' },
+                { name: 'Vodafone Music', icon: '📱', status: 'connected', category: 'emerging' },
+                { name: 'Orange Music', icon: '🍊', status: 'connected', category: 'emerging' },
+                
+                // SMART SPEAKERS & DEVICES
+                { name: 'Amazon Alexa', icon: '🔊', status: 'connected', category: 'emerging' },
+                { name: 'Google Home', icon: '🏠', status: 'connected', category: 'emerging' },
+                { name: 'Apple HomePod', icon: '🔊', status: 'connected', category: 'emerging' },
+                { name: 'Sonos', icon: '🔊', status: 'connected', category: 'emerging' },
+                
+                // AUTOMOTIVE
+                { name: 'Tesla', icon: '🚗', status: 'connected', category: 'emerging' },
+                { name: 'Apple CarPlay', icon: '🚗', status: 'connected', category: 'emerging' },
+                { name: 'Android Auto', icon: '🚗', status: 'connected', category: 'emerging' },
+                
+                // KARAOKE & LYRICS
+                { name: 'Smule', icon: '🎤', status: 'connected', category: 'emerging' },
+                { name: 'Singa', icon: '🎤', status: 'connected', category: 'emerging' },
+                { name: 'Musixmatch', icon: '📝', status: 'connected', category: 'emerging' },
+                { name: 'Genius', icon: '🧠', status: 'connected', category: 'emerging' },
+                
+                // DISCOVERY & METADATA
+                { name: 'Shazam', icon: '🎧', status: 'connected', category: 'major' },
+                { name: 'Gracenote', icon: '📊', status: 'connected', category: 'emerging' },
+                { name: 'MusicBrainz', icon: '🎵', status: 'connected', category: 'emerging' },
+                
+                // DJ & PRODUCTION
+                { name: 'Beatsource', icon: '🎛️', status: 'connected', category: 'emerging' },
+                { name: 'DJcity', icon: '🎧', status: 'connected', category: 'emerging' },
+                { name: 'BPM Supreme', icon: '🎵', status: 'connected', category: 'emerging' },
+                
+                // EUROPEAN PLATFORMS
+                { name: 'Zvuk', icon: '🇷🇺', status: 'connected', category: 'regional' },
+                { name: 'Zonga', icon: '🇹🇷', status: 'connected', category: 'regional' },
+                { name: 'Digster', icon: '🇸🇪', status: 'connected', category: 'regional' },
+                { name: 'WiMP', icon: '🇳🇴', status: 'connected', category: 'regional' },
+                
+                // MIDDLE EAST
+                { name: 'Deezer MENA', icon: '🌍', status: 'connected', category: 'regional' },
+                { name: 'Rotana Music', icon: '🎵', status: 'connected', category: 'regional' },
+                
+                // AUSTRALIA/OCEANIA
+                { name: 'Spotify ANZ', icon: '🇦🇺', status: 'connected', category: 'regional' },
+                { name: 'Apple Music AU', icon: '🍎', status: 'connected', category: 'regional' },
+                
+                // PODCASTS & AUDIOBOOKS
+                { name: 'Spotify Podcasts', icon: '🎙️', status: 'connected', category: 'emerging' },
+                { name: 'Apple Podcasts', icon: '🎧', status: 'connected', category: 'emerging' },
+                { name: 'Google Podcasts', icon: '🎙️', status: 'connected', category: 'emerging' },
+                { name: 'Audible', icon: '📚', status: 'connected', category: 'emerging' },
+                
+                // RETAIL & IN-STORE
+                { name: 'Soundtrack', icon: '🏪', status: 'connected', category: 'emerging' },
+                { name: 'Mood Media', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Cloud Cover', icon: '☁️', status: 'connected', category: 'emerging' },
+                
+                // CLASSICAL & JAZZ
+                { name: 'Primephonic', icon: '🎻', status: 'connected', category: 'emerging' },
+                { name: 'Idagio', icon: '🎼', status: 'connected', category: 'emerging' },
+                
+                // ADDITIONAL EMERGING PLATFORMS
+                { name: 'Awa Music', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'MediaNet', icon: '🌐', status: 'connected', category: 'emerging' },
+                { name: 'Pretzel Rocks', icon: '🥨', status: 'connected', category: 'emerging' },
+                { name: 'Soundtrack Your Brand', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Taihe Music', icon: '🇨🇳', status: 'connected', category: 'regional' },
+                { name: 'Migu Music', icon: '🎵', status: 'connected', category: 'regional' },
+                { name: 'Xiami Music', icon: '🦐', status: 'connected', category: 'regional' },
+                { name: 'Saavn (Legacy)', icon: '🎧', status: 'connected', category: 'regional' },
+                { name: 'TouchTunes', icon: '🎰', status: 'connected', category: 'emerging' },
+                { name: 'PlayNetwork', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Recisio', icon: '🎧', status: 'new', category: 'emerging' },
+                { name: 'Tribe', icon: '🎵', status: 'new', category: 'emerging' },
+                { name: 'Endel', icon: '🧘', status: 'new', category: 'emerging' },
+                { name: 'Brain.fm', icon: '🧠', status: 'new', category: 'emerging' },
+                { name: 'Airable', icon: '📻', status: 'connected', category: 'emerging' },
+                { name: 'Aspiro', icon: '🎵', status: 'connected', category: 'emerging' },
+                { name: 'Bugs Music', icon: '🐛', status: 'connected', category: 'regional' },
+                { name: 'FLO', icon: '🎵', status: 'new', category: 'regional' },
+                { name: 'Session', icon: '🎤', status: 'new', category: 'emerging' },
+                { name: 'Vampr', icon: '🧛', status: 'new', category: 'emerging' }
+            ];
+            
+            let currentCategory = 'all';
+            const platformGrid = document.getElementById('platformGrid');
+            
+            function renderPlatforms(category = 'all') {
+                platformGrid.innerHTML = '';
+                const filteredPlatforms = category === 'all' 
+                    ? platforms 
+                    : platforms.filter(p => p.category === category);
+                
+                filteredPlatforms.forEach(platform => {
+                    const statusColor = platform.status === 'connected' ? '#16a34a' : 
+                                       platform.status === 'new' ? '#f59e0b' : '#ef4444';
+                    const statusText = platform.status === 'connected' ? '✓ Connected' : 
+                                      platform.status === 'new' ? '⭐ New' : '⚠ Not Connected';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'platform-card';
+                    card.innerHTML = `
+                        <div class="platform-icon">${platform.icon}</div>
+                        <div style="font-weight: 600; color: #78350f; margin-bottom: 6px; font-size: 16px;">${platform.name}</div>
+                        <div style="font-size: 13px; color: ${statusColor}; font-weight: 600;">${statusText}</div>
+                    `;
+                    platformGrid.appendChild(card);
+                });
+            }
+            
+            // Initial render
+            renderPlatforms();
+            
+            // Tab filtering
+            document.querySelectorAll('.tab[data-category]').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const category = tab.getAttribute('data-category');
+                    renderPlatforms(category);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
